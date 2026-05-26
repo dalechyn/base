@@ -43,12 +43,12 @@ describe:
     endpoint="$(just --justfile {{ source_file() }} _endpoint)"
     bash "{{ _script }}" describe "$endpoint"
 
-# Request a proof or dry-run for a block range
-prove start_block number_of_blocks='1' proof_type='PROOF_TYPE_COMPRESSED':
+# Request a SNARK Groth16 proof for a block range
+prove start_block number_of_blocks='1' proof_type='PROOF_TYPE_SNARK_GROTH16' prover_address='':
     #!/usr/bin/env bash
     set -euo pipefail
     endpoint="$(just --justfile {{ source_file() }} _endpoint)"
-    bash "{{ _script }}" prove "{{ start_block }}" "{{ number_of_blocks }}" "$endpoint" "{{ proof_type }}"
+    bash "{{ _script }}" prove "{{ start_block }}" "{{ number_of_blocks }}" "$endpoint" "{{ proof_type }}" "{{ prover_address }}"
 
 # Get proof status and, for dry-run mode, executionStats
 get session_id receipt_type='':
@@ -56,6 +56,13 @@ get session_id receipt_type='':
     set -euo pipefail
     endpoint="$(just --justfile {{ source_file() }} _endpoint)"
     bash "{{ _script }}" get "{{ session_id }}" "$endpoint" "{{ receipt_type }}"
+
+# Fetch and parse a proof receipt
+receipt session_id receipt_type='snark' export_json='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    endpoint="$(just --justfile {{ source_file() }} _endpoint)"
+    bash "{{ _script }}" receipt "{{ session_id }}" "$endpoint" "{{ receipt_type }}" "{{ export_json }}"
 
 # List recent proof requests
 list-proofs limit='20' offset='0' status_filter='':
