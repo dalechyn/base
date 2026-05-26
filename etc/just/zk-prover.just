@@ -189,7 +189,7 @@ _up network mode:
             exit 1
           fi
           ca_compose="$(mktemp)"
-          python3 -c 'import json, pathlib, sys; source = json.dumps(sys.argv[1]); pathlib.Path(sys.argv[2]).write_text("services:\n  base-prover-zk:\n    environment:\n      - SSL_CERT_FILE=/etc/ssl/certs/zk-prover-extra-ca.pem\n    volumes:\n      - type: bind\n        source: " + source + "\n        target: /etc/ssl/certs/zk-prover-extra-ca.pem\n        read_only: true\n")' "$ca_cert_file" "$ca_compose"
+          python3 -c 'import json, pathlib, sys; pathlib.Path(sys.argv[2]).write_text(json.dumps({"services": {"base-prover-zk": {"environment": ["SSL_CERT_FILE=/etc/ssl/certs/zk-prover-extra-ca.pem"], "volumes": [{"type": "bind", "source": sys.argv[1], "target": "/etc/ssl/certs/zk-prover-extra-ca.pem", "read_only": True}]}}}, indent=2))' "$ca_cert_file" "$ca_compose"
           compose_files+=(-f "$ca_compose")
         fi
         just --justfile {{ source_file() }} _build "release"
