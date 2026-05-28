@@ -203,12 +203,13 @@ where
             return Ok(());
         }
 
-        let parent_state =
-            self.provider.state_by_block_hash(block.parent_hash()).map_err(|err| {
-                ConsensusError::Other(format!(
-                    "failed to load parent state for Isthmus withdrawals root validation: {err}"
-                ))
-            })?;
+        // NOTE(midas): pre-#2573 lenient behavior — skip the Isthmus withdrawals-root
+        // check when the parent state can't be loaded (node still syncing, or parent only
+        // in the in-memory tree), instead of failing closed. Failing closed marks valid
+        // canonical blocks "bad" during sync and wedges the node permanently. See base #2573.
+        let Ok(parent_state) = self.provider.state_by_block_hash(block.parent_hash()) else {
+            return Ok(());
+        };
 
         self.validate_block_post_execution_with_state(state_updates, parent_state, block.header())
     }
